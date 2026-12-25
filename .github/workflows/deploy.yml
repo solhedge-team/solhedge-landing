@@ -4,7 +4,15 @@ on:
   push:
     # Staging retired 2026-10-24: landing runs in prod only.
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
+
+# A newer push supersedes an in-flight run; kubectl apply is idempotent, so the next run re-applies.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   REGISTRY: ghcr.io
